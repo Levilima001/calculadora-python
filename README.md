@@ -2,7 +2,7 @@
 
 Fiz esta calculadora para praticar entrada de dados, conversão de números e `if`, `elif` e `else` em Python.
 
-O programa pede dois números e mostra um menu com quatro operações. Dá para usar vírgula ou ponto nos números decimais. Se a opção for inválida ou se tentar dividir por zero, a calculadora mostra um aviso.
+O programa pede dois números e mostra um menu com quatro operações. Pode para usar vírgula ou ponto nos números decimais. Se a opção for inválida ou se tentar dividir por zero, a calculadora mostra um aviso.
 
 ## Como rodar
 
