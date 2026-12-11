@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background: #edf4f0;
+      color: #17352b;
+      font: 1rem system-ui, sans-serif;
+    }
+    main {
+      width: min(100%, 420px);
+      padding: clamp(22px, 6vw, 36px);
+      border: 1px solid #dae6de;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 12px 32px #17352b14;
+    }
+    h1 { margin: 0 0 24px; font-size: 2rem; letter-spacing: -.04em; }
+    form { display: grid; gap: 16px; }
+    label { display: grid; gap: 6px; font-weight: 600; }
+    input, select, button {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid #879b90;
+      border-radius: 8px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+    }
+    label :is(input, select) { font-weight: 400; }
+    button {
+      border-color: #176047;
+      background: #176047;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #114b37; }
+    :focus-visible { outline: 3px solid #126c50; outline-offset: 3px; }
+    output {
+      display: block;
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #edf4f0;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+    output:empty { display: none; }
+    output.erro { background: #fff0ed; color: #853225; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Calculadora</h1>
+    <form id="calculadora" novalidate>
+      <label for="primeiro">Primeiro número
+        <input id="primeiro" type="text" inputmode="decimal" placeholder="Ex.: 7,5" required>
+      </label>
+      <label for="segundo">Segundo número
+        <input id="segundo" type="text" inputmode="decimal" placeholder="Ex.: 2" required>
+      </label>
+      <label for="operacao">Operação
+        <select id="operacao">
+          <option value="soma">Somar (+)</option>
+          <option value="subtracao">Subtrair (−)</option>
+          <option value="multiplicacao">Multiplicar (×)</option>
+          <option value="divisao">Dividir (÷)</option>
+        </select>
+      </label>
+      <button type="submit">Calcular</button>
+    </form>
+    <output id="resultado" for="primeiro segundo operacao" role="status"></output>
+  </main>
+  <script>
+    const formulario = document.querySelector("#calculadora");
+    const primeiro = document.querySelector("#primeiro");
+    const segundo = document.querySelector("#segundo");
+    const operacao = document.querySelector("#operacao");
+    const resultado = document.querySelector("#resultado");
+    const formato = new Intl.NumberFormat("pt-BR", { maximumSignificantDigits: 15 });
+
+    function lerNumero(campo) {
+      const texto = campo.value.trim().replace(",", ".");
+      const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+      return decimal.test(texto) ? Number(texto) : NaN;
+    }
+
+    function mostrar(mensagem, erro = false) {
+      resultado.classList.toggle("erro", erro);
+      resultado.textContent = mensagem;
+    }
+
+    formulario.addEventListener("input", () => mostrar(""));
+
+    formulario.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+
+      const a = lerNumero(primeiro);
+      const b = lerNumero(segundo);
+      if (!Number.isFinite(a) || !Number.isFinite(b)) {
+        const campo = Number.isFinite(a) ? segundo : primeiro;
+        campo.focus();
+        mostrar("Digite dois números válidos, como 3 ou 2,5.", true);
+        return;
+      }
+
+      if (operacao.value === "divisao" && b === 0) {
+        segundo.focus();
+        mostrar("Não dá para dividir por zero.", true);
+        return;
+      }
+
+      let total;
+      switch (operacao.value) {
+        case "soma": total = a + b; break;
+        case "subtracao": total = a - b; break;
+        case "multiplicacao": total = a * b; break;
+        case "divisao": total = a / b; break;
+      }
+
+      if (!Number.isFinite(total)) {
+        mostrar("O resultado é grande demais para exibir.", true);
+        return;
+      }
+      mostrar("Resultado: " + formato.format(total));
+    });
+  </script>
+</body>
+</html>
